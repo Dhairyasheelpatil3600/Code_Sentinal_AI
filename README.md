@@ -2,7 +2,7 @@
 
 > A collaborative, five-day learning project to build a practical AI software-engineering agent that can understand requirements, propose changes, generate code, review it, and run tests in a restricted environment.
 
-**Status:** 🚧 Planning / MVP development · **Purpose:** Learning and portfolio demonstration
+**Status:** 🚧 Day 1 complete · Backend MVP · **Purpose:** Learning and portfolio demonstration
 
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -60,7 +60,7 @@ The reviewer and coder may use one LLM provider with separate prompts; the test 
 
 ## 4. MVP scope
 
-- [ ] Submit a small Python coding task with acceptance criteria.
+- [x] Submit a small Python coding task with acceptance criteria.
 - [ ] Index a small local demo repository and retrieve relevant source snippets.
 - [ ] Generate a structured plan and proposed patch.
 - [ ] Review changes with an AI reviewer and show the reasoning summary.
@@ -92,14 +92,36 @@ The stack is planned; dependencies and installation commands will be finalized w
 ## 6. Five-day learning and implementation plan
 
 ### Day 1 — AI engineering foundations and backend
+**Update:** Built `GET /health` and `POST /plan` with validated tasks, structured plans, an offline mock and an optional Gemini adapter. All 9 offline tests passed. Live Gemini remains untested.
+
 **Learn:** LLM APIs, system/user messages, structured JSON output, FastAPI routes, Pydantic validation, basic Git workflow.
-- [ ] Initialize project folders, virtual environment, dependency file and .gitignore.
-- [ ] Configure Gemini through an environment variable; never commit a real key.
-- [ ] Build a health endpoint and task schema.
-- [ ] Implement a provider adapter and mock provider for offline tests.
-- [ ] Create a basic task planner with structured output.
+- [x] Initialize project folders, virtual environment, dependency file and .gitignore.
+- [x] Configure Gemini through an environment variable; never commit a real key.
+- [x] Build a health endpoint and task schema.
+- [x] Implement a provider adapter and mock provider for offline tests.
+- [x] Create a basic task planner with structured output.
 
 **Deliverable:** A working backend with validated task input and a planner demo.
+
+#### Try the planner from the repository root
+
+Use Python 3.11+ and activate the virtual environment with `.venv\Scripts\Activate.ps1` on Windows PowerShell or `source .venv/bin/activate` on macOS/Linux after the first command.
+
+```bash
+python -m venv .venv
+# Activate the environment here.
+python -m pip install -r backend/requirements.txt
+python -m pytest -q
+python -m uvicorn backend.app.main:app --reload
+```
+
+Open [Swagger UI](http://127.0.0.1:8000/docs), choose **POST /plan → Try it out**, paste this JSON and click **Execute**.
+
+```json
+{"requirement":"Validate names","acceptance_criteria":["Reject blank names"]}
+```
+
+The default mock returns template steps and checks offline. For Gemini, copy `.env.example` to `.env`, set `PLANNER_PROVIDER=gemini`, supply your API key and a supported model ID, then restart. This mode sends task text to Google. Use non-sensitive examples only.
 
 ### Day 2 — LangGraph multi-agent orchestration
 **Learn:** StateGraph, node functions, conditional edges, typed state and stopping conditions.
