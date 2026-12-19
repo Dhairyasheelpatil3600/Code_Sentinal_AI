@@ -2,7 +2,7 @@
 
 > A collaborative, five-day learning project to build a practical AI software-engineering agent that can understand requirements, propose changes, generate code, review it, and run tests in a restricted environment.
 
-**Status:** 🚧 Day 1 complete · Backend MVP · **Purpose:** Learning and portfolio demonstration
+**Status:** 🚧 Day 2 complete · LangGraph workflow · **Purpose:** Learning and portfolio demonstration
 
 [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -62,7 +62,7 @@ The reviewer and coder may use one LLM provider with separate prompts; the test 
 
 - [x] Submit a small Python coding task with acceptance criteria.
 - [ ] Index a small local demo repository and retrieve relevant source snippets.
-- [ ] Generate a structured plan and proposed patch.
+- [x] Generate a structured plan and proposed patch.
 - [ ] Review changes with an AI reviewer and show the reasoning summary.
 - [ ] Run allowlisted pytest commands in an isolated Docker container.
 - [ ] Retry at most twice after test failures.
@@ -124,14 +124,28 @@ Open [Swagger UI](http://127.0.0.1:8000/docs), choose **POST /plan → Try it ou
 The default mock returns template steps and checks offline. For Gemini, copy `.env.example` to `.env`, set `PLANNER_PROVIDER=gemini`, supply your API key and a supported model ID, then restart. This mode sends task text to Google. Use non-sensitive examples only.
 
 ### Day 2 — LangGraph multi-agent orchestration
+**Update (19 Dec 2026)** — Planner → Coder → Reviewer now returns a proposed diff and feedback. Rejections trigger up to two revisions. All 14 offline tests passed, including retry and stop cases.
+
 **Learn:** StateGraph, node functions, conditional edges, typed state and stopping conditions.
-- [ ] Define shared task state: task ID, plan, context, patch, review, test results and attempts.
-- [ ] Implement Planner, Coder and Reviewer nodes with separate prompt templates.
-- [ ] Add conditional routing for review failures and a bounded retry counter.
-- [ ] Use a tiny Python demo repo for a repeatable coding task.
-- [ ] Unit test routing with the mock LLM provider.
+- [x] Define shared task state: task ID, plan, context, patch, review, test results and attempts.
+- [x] Implement Planner, Coder and Reviewer nodes with separate prompt templates.
+- [x] Add conditional routing for review failures and a bounded retry counter.
+- [x] Use a tiny Python demo repo for a repeatable coding task.
+- [x] Unit test routing with the mock LLM provider.
 
 **Deliverable:** A reproducible requirements-to-patch pipeline.
+
+#### Try the Day 2 demo
+
+Reinstall dependencies and start the server using the Day 1 commands. In [Swagger UI](http://127.0.0.1:8000/docs), open **POST /workflow → Try it out → Execute** with the prefilled example.
+
+```json
+{"requirement":"Validate names","acceptance_criteria":["Reject blank names"]}
+```
+
+Mock mode supports this exact task on `examples/demo/names.py`. Inspect the proposed patch, review feedback and attempt count. A review ends with `review_passed` or `retry_limit`. The API never applies or runs the patch, so `test_results` stays `not_run`.
+
+Gemini mode uses separate prompts for all three roles and sends the task, demo source and intermediate outputs to Google. Only simulated responses were tested. Keep tasks scoped to the demo file.
 
 ### Day 3 — Retrieval and automated testing
 **Learn:** Chunking source code, embeddings, top-k retrieval, pytest, Docker isolation and feedback loops.
